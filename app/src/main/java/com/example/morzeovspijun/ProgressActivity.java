@@ -17,6 +17,7 @@ public class ProgressActivity extends AppCompatActivity {
     private Button btnBack;
     private TextView tvUnlocked;
     private TextView tvTotalAccuracy;
+    private TextView tvMissions;
     private ListView lvProgress;
     private Button btnReset;
 
@@ -38,6 +39,7 @@ public class ProgressActivity extends AppCompatActivity {
         btnBack = findViewById(R.id.btnBack);
         tvUnlocked = findViewById(R.id.tvUnlocked);
         tvTotalAccuracy = findViewById(R.id.tvTotalAccuracy);
+        tvMissions = findViewById(R.id.tvMissions);
         lvProgress = findViewById(R.id.lvProgress);
         btnReset = findViewById(R.id.btnReset);
     }
@@ -76,6 +78,8 @@ public class ProgressActivity extends AppCompatActivity {
         } else {
             tvTotalAccuracy.setText((totalCorrect * 100 / totalAnswers) + "%");
         }
+
+        tvMissions.setText(dbHelper.getCompletedMissionCount() + " / " + MissionData.getMissions().size());
 
         ProgressAdapter adapter = new ProgressAdapter(this, shownLetters);
         lvProgress.setAdapter(adapter);

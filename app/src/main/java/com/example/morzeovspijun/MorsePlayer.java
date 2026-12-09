@@ -1,6 +1,9 @@
 package com.example.morzeovspijun;
 
 import android.content.Context;
+import android.hardware.camera2.CameraAccessException;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
@@ -23,6 +26,9 @@ public class MorsePlayer {
     private final Vibrator vibrator;
     private ToneGenerator toneGenerator;
     private View flashView;
+    private final CameraManager cameraManager;
+    private String torchCameraId;
+    private boolean torchOn = false;
 
     public MorsePlayer(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -37,6 +43,27 @@ public class MorsePlayer {
             // na nekim uređajima zvuk ne može da se pokrene, tada igra ide bez zvuka
             toneGenerator = null;
         }
+        cameraManager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
+        torchCameraId = findTorchCamera();
+    }
+
+    // prva kamera koja ima blic, ili null ako ga telefon nema
+    private String findTorchCamera() {
+        if (cameraManager == null) {
+            return null;
+        }
+        try {
+            for (String id : cameraManager.getCameraIdList()) {
+                CameraCharacteristics characteristics = cameraManager.getCameraCharacteristics(id);
+                Boolean hasFlash = characteristics.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                if (hasFlash != null && hasFlash) {
+                    return id;
+                }
+            }
+        } catch (CameraAccessException e) {
+            // bez blica igra radi dalje
+        }
+        return null;
     }
 
     public void playVibration(long[] timings, Runnable onFinished) {
@@ -85,6 +112,30 @@ public class MorsePlayer {
         finishAfter(timings, onFinished);
     }
 
+    public void playTorch(long[] timings, Runnable onFinished) {
+        long time = 0;
+        for (int i = 0; i < timings.length; i++) {
+            time += timings[i];
+            if (i % 2 == 1) {
+                handler.postDelayed(() -> setTorch(true), time - timings[i]);
+                handler.postDelayed(() -> setTorch(false), time);
+            }
+        }
+        finishAfter(timings, onFinished);
+    }
+
+    private void setTorch(boolean on) {
+        if (torchCameraId == null) {
+            return;
+        }
+        try {
+            cameraManager.setTorchMode(torchCameraId, on);
+            torchOn = on;
+        } catch (CameraAccessException e) {
+            // kamera je zauzeta ili nedostupna, signal se preskače
+        }
+    }
+
     // ton traje dok se ne pozove stopTone, za kucanje na ekranu Pošalji
     public void startTone() {
         if (toneGenerator != null) {
@@ -108,6 +159,9 @@ public class MorsePlayer {
         }
         if (flashView != null) {
             flashView.setBackgroundResource(R.drawable.flash_off);
+        }
+        if (torchOn) {
+            setTorch(false);
         }
     }
 

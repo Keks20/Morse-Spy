@@ -162,6 +162,17 @@ public class DBHelper extends SQLiteOpenHelper {
         }
     }
 
+    public int getCompletedMissionCount() {
+        SQLiteDatabase DB = this.getReadableDatabase();
+        Cursor cursor = DB.rawQuery("Select count(*) from Missions where completed = ?", new String[]{"1"});
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
+
     // kolone u upitu idu redom: letter, position, correct, wrong, unlocked
     private List<LetterStats> readLetters(Cursor cursor) {
         List<LetterStats> letters = new ArrayList<>();

@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -31,7 +30,7 @@ public class StartActivity extends AppCompatActivity {
 
         btnLearn.setOnClickListener(v -> openLearn());
         btnSend.setOnClickListener(v -> openSend());
-        btnMissions.setOnClickListener(v -> showComingSoon());
+        btnMissions.setOnClickListener(v -> openMissions());
         btnProgress.setOnClickListener(v -> openProgress());
         btnInstructions.setOnClickListener(v -> openInstructions());
     }
@@ -69,6 +68,10 @@ public class StartActivity extends AppCompatActivity {
         if (totalAnswers > 0) {
             text += " · tačnost " + (totalCorrect * 100 / totalAnswers) + "%";
         }
+        int completedMissions = dbHelper.getCompletedMissionCount();
+        if (completedMissions > 0) {
+            text += " · misije " + completedMissions + "/" + MissionData.getMissions().size();
+        }
         tvSummary.setText(text);
     }
 
@@ -92,9 +95,9 @@ public class StartActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    // privremeno, dok ti ekrani ne budu napravljeni
-    private void showComingSoon() {
-        Toast.makeText(this, "Ovaj deo stiže uskoro", Toast.LENGTH_SHORT).show();
+    private void openMissions() {
+        Intent intent = new Intent(StartActivity.this, MissionsActivity.class);
+        startActivity(intent);
     }
 
     @Override

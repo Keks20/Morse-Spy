@@ -87,6 +87,32 @@
                 android:textColor="#BBBBBB"
                 android:textSize="12sp" />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:background="@drawable/panel_background">
+
+            <TextView
+                android:id="@+id/tvMissions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 / 5"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="misije"
+                android:textColor="#BBBBBB"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <ListView

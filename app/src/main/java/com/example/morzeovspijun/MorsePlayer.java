@@ -85,6 +85,19 @@ public class MorsePlayer {
         finishAfter(timings, onFinished);
     }
 
+    // ton traje dok se ne pozove stopTone, za kucanje na ekranu Pošalji
+    public void startTone() {
+        if (toneGenerator != null) {
+            toneGenerator.startTone(TONE);
+        }
+    }
+
+    public void stopTone() {
+        if (toneGenerator != null) {
+            toneGenerator.stopTone();
+        }
+    }
+
     public void stop() {
         handler.removeCallbacksAndMessages(null);
         if (vibrator != null) {

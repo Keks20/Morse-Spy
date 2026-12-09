@@ -23,7 +23,7 @@ public class StartActivity extends AppCompatActivity {
         connectViews();
 
         btnLearn.setOnClickListener(v -> openLearn());
-        btnSend.setOnClickListener(v -> showComingSoon());
+        btnSend.setOnClickListener(v -> openSend());
         btnMissions.setOnClickListener(v -> showComingSoon());
         btnProgress.setOnClickListener(v -> showComingSoon());
         btnInstructions.setOnClickListener(v -> openInstructions());
@@ -39,6 +39,11 @@ public class StartActivity extends AppCompatActivity {
 
     private void openLearn() {
         Intent intent = new Intent(StartActivity.this, LearnActivity.class);
+        startActivity(intent);
+    }
+
+    private void openSend() {
+        Intent intent = new Intent(StartActivity.this, SendActivity.class);
         startActivity(intent);
     }
 

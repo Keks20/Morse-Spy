@@ -16,6 +16,7 @@ public class MissionsActivity extends AppCompatActivity {
 
     private Button btnBack;
     private ListView lvMissions;
+    private Button btnUnlockAll;
 
     private DBHelper dbHelper;
     private List<Mission> missions;
@@ -32,12 +33,14 @@ public class MissionsActivity extends AppCompatActivity {
         missions = MissionData.getMissions();
 
         btnBack.setOnClickListener(v -> finish());
+        btnUnlockAll.setOnClickListener(v -> unlockAllLetters());
         lvMissions.setOnItemClickListener((parent, view, position, id) -> openMission(missions.get(position)));
     }
 
     private void connectViews() {
         btnBack = findViewById(R.id.btnBack);
         lvMissions = findViewById(R.id.lvMissions);
+        btnUnlockAll = findViewById(R.id.btnUnlockAll);
     }
 
     // učitava se ovde, da se posle završene misije odmah vidi novi status
@@ -57,6 +60,15 @@ public class MissionsActivity extends AppCompatActivity {
         }
         MissionAdapter adapter = new MissionAdapter(this, missions, unlocked, completedIds);
         lvMissions.setAdapter(adapter);
+    }
+
+    // privremeno, za testiranje misija; obrisati pre predaje
+    private void unlockAllLetters() {
+        while (dbHelper.unlockNextLetter() != null) {
+            // otključava slovo po slovo dok ne ostane nijedno zaključano
+        }
+        loadMissions();
+        Toast.makeText(this, "Sva slova su otključana", Toast.LENGTH_SHORT).show();
     }
 
     private void openMission(Mission mission) {

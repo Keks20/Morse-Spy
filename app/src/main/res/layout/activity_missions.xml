@@ -47,4 +47,14 @@
         android:layout_marginTop="12dp"
         android:divider="@null"
         android:dividerHeight="8dp" />
+
+    <!-- privremeno, za testiranje misija; obrisati pre predaje -->
+    <Button
+        android:id="@+id/btnUnlockAll"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="OTKLJUČAJ SVA SLOVA (TEST)"
+        android:textColor="#BBBBBB" />
 </LinearLayout>

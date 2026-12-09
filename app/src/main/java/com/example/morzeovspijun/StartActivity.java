@@ -3,9 +3,12 @@ package com.example.morzeovspijun;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.List;
 
 public class StartActivity extends AppCompatActivity {
 
@@ -14,6 +17,9 @@ public class StartActivity extends AppCompatActivity {
     private Button btnMissions;
     private Button btnProgress;
     private Button btnInstructions;
+    private TextView tvSummary;
+
+    private DBHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,11 +27,12 @@ public class StartActivity extends AppCompatActivity {
         setContentView(R.layout.activity_start);
 
         connectViews();
+        dbHelper = new DBHelper(this);
 
         btnLearn.setOnClickListener(v -> openLearn());
         btnSend.setOnClickListener(v -> openSend());
         btnMissions.setOnClickListener(v -> showComingSoon());
-        btnProgress.setOnClickListener(v -> showComingSoon());
+        btnProgress.setOnClickListener(v -> openProgress());
         btnInstructions.setOnClickListener(v -> openInstructions());
     }
 
@@ -35,6 +42,34 @@ public class StartActivity extends AppCompatActivity {
         btnMissions = findViewById(R.id.btnMissions);
         btnProgress = findViewById(R.id.btnProgress);
         btnInstructions = findViewById(R.id.btnInstructions);
+        tvSummary = findViewById(R.id.tvSummary);
+    }
+
+    // osvežava se i posle povratka sa drugog ekrana
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateSummary();
+    }
+
+    private void updateSummary() {
+        List<LetterStats> letters = dbHelper.getAllLetters();
+        int unlockedCount = 0;
+        int totalCorrect = 0;
+        int totalAnswers = 0;
+        for (LetterStats stats : letters) {
+            if (stats.isUnlocked()) {
+                unlockedCount++;
+            }
+            totalCorrect += stats.getCorrect();
+            totalAnswers += stats.getTotal();
+        }
+
+        String text = "Otključano " + unlockedCount + " od " + MorseCode.LEARNING_ORDER.length();
+        if (totalAnswers > 0) {
+            text += " · tačnost " + (totalCorrect * 100 / totalAnswers) + "%";
+        }
+        tvSummary.setText(text);
     }
 
     private void openLearn() {
@@ -47,6 +82,11 @@ public class StartActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    private void openProgress() {
+        Intent intent = new Intent(StartActivity.this, ProgressActivity.class);
+        startActivity(intent);
+    }
+
     private void openInstructions() {
         Intent intent = new Intent(StartActivity.this, InstructionsActivity.class);
         startActivity(intent);
@@ -55,5 +95,11 @@ public class StartActivity extends AppCompatActivity {
     // privremeno, dok ti ekrani ne budu napravljeni
     private void showComingSoon() {
         Toast.makeText(this, "Ovaj deo stiže uskoro", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        dbHelper.close();
+        super.onDestroy();
     }
 }

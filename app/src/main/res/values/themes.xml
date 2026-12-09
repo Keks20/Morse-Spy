@@ -8,6 +8,12 @@
         <item name="android:statusBarColor">#121212</item>
         <item name="android:navigationBarColor">#121212</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="alertDialogTheme">@style/DarkDialog</item>
+    </style>
+
+    <!-- dijalog je taman i kad je telefon u svetlom režimu -->
+    <style name="DarkDialog" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="colorPrimary">#BB86FC</item>
     </style>
 
     <style name="MenuButton" parent="Widget.Material3.Button">

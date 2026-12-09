@@ -131,9 +131,10 @@ public class DBHelper extends SQLiteOpenHelper {
         result = DB.update("Letters", unlockValues, "position <= ?", new String[]{String.valueOf(START_UNLOCKED)});
         if (result == -1) {
             return false;
-        } else {
-            return true;
         }
+
+        DB.delete("Missions", null, null);
+        return true;
     }
 
     public Boolean isMissionCompleted(int id) {

@@ -1,15 +1,25 @@
 package com.example.morzeovspijun;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.util.List;
 
 public class StartActivity extends AppCompatActivity {
+
+    private static final int NOTIFICATION_PERMISSION_CODE = 1;
 
     private Button btnLearn;
     private Button btnSend;
@@ -17,6 +27,7 @@ public class StartActivity extends AppCompatActivity {
     private Button btnProgress;
     private Button btnInstructions;
     private TextView tvSummary;
+    private SwitchCompat swReminder;
 
     private DBHelper dbHelper;
 
@@ -33,6 +44,12 @@ public class StartActivity extends AppCompatActivity {
         btnMissions.setOnClickListener(v -> openMissions());
         btnProgress.setOnClickListener(v -> openProgress());
         btnInstructions.setOnClickListener(v -> openInstructions());
+
+        // alarm se ponovo zakazuje, jer se posle restarta telefona gubi
+        if (ReminderScheduler.isEnabled(this)) {
+            ReminderScheduler.enable(this);
+        }
+        setReminderSwitch(ReminderScheduler.isEnabled(this));
     }
 
     private void connectViews() {
@@ -42,6 +59,7 @@ public class StartActivity extends AppCompatActivity {
         btnProgress = findViewById(R.id.btnProgress);
         btnInstructions = findViewById(R.id.btnInstructions);
         tvSummary = findViewById(R.id.tvSummary);
+        swReminder = findViewById(R.id.swReminder);
     }
 
     // osvežava se i posle povratka sa drugog ekrana
@@ -49,6 +67,18 @@ public class StartActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateSummary();
+        checkReminderPermission();
+    }
+
+    // ako je korisnik u podešavanjima oduzeo dozvolu, podsetnik se gasi
+    private void checkReminderPermission() {
+        if (ReminderScheduler.isEnabled(this)
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ReminderScheduler.disable(this);
+            setReminderSwitch(false);
+        }
     }
 
     private void updateSummary() {
@@ -73,6 +103,53 @@ public class StartActivity extends AppCompatActivity {
             text += " · misije " + completedMissions + "/" + MissionData.getMissions().size();
         }
         tvSummary.setText(text);
+    }
+
+    // listener se skida dok se switch menja iz koda, da se ne bi ponovo pokrenuo
+    private void setReminderSwitch(boolean checked) {
+        swReminder.setOnCheckedChangeListener(null);
+        swReminder.setChecked(checked);
+        swReminder.setOnCheckedChangeListener((buttonView, isChecked) -> onReminderChanged(isChecked));
+    }
+
+    private void onReminderChanged(boolean isChecked) {
+        if (!isChecked) {
+            ReminderScheduler.disable(this);
+            Toast.makeText(this, "Podsetnik je isključen", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 1. dozvola za obaveštenja postoji tek od Androida 13
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            // 2. nije data: sistem pita korisnika, odgovor stiže u onRequestPermissionsResult
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_CODE);
+        } else {
+            turnOnReminder();
+        }
+    }
+
+    private void turnOnReminder() {
+        ReminderScheduler.enable(this);
+        ReminderScheduler.sendNow(this);
+        Toast.makeText(this, "Podsetnik je uključen", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == NOTIFICATION_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                turnOnReminder();
+            } else {
+                setReminderSwitch(false);
+                Toast.makeText(this, "Bez dozvole nema podsetnika. Igra radi i bez njega.", Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     private void openLearn() {

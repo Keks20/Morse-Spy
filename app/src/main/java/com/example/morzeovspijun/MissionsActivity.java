@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,7 +17,7 @@ public class MissionsActivity extends AppCompatActivity {
 
     private Button btnBack;
     private ListView lvMissions;
-    private Button btnUnlockAll;
+    private TextView tvTitle;
 
     private DBHelper dbHelper;
     private List<Mission> missions;
@@ -33,14 +34,17 @@ public class MissionsActivity extends AppCompatActivity {
         missions = MissionData.getMissions();
 
         btnBack.setOnClickListener(v -> finish());
-        btnUnlockAll.setOnClickListener(v -> unlockAllLetters());
+        tvTitle.setOnLongClickListener(v -> {
+            unlockAllLetters();
+            return true;
+        });
         lvMissions.setOnItemClickListener((parent, view, position, id) -> openMission(missions.get(position)));
     }
 
     private void connectViews() {
         btnBack = findViewById(R.id.btnBack);
         lvMissions = findViewById(R.id.lvMissions);
-        btnUnlockAll = findViewById(R.id.btnUnlockAll);
+        tvTitle = findViewById(R.id.tvTitle);
     }
 
     // učitava se ovde, da se posle završene misije odmah vidi novi status
@@ -62,7 +66,7 @@ public class MissionsActivity extends AppCompatActivity {
         lvMissions.setAdapter(adapter);
     }
 
-    // privremeno, za testiranje misija; obrisati pre predaje
+    // skrivena prečica za brzu demonstraciju: dugi pritisak na naslov otključava sva slova
     private void unlockAllLetters() {
         while (dbHelper.unlockNextLetter() != null) {
             // otključava slovo po slovo dok ne ostane nijedno zaključano

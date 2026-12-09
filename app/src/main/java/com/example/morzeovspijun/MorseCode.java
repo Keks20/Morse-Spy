@@ -9,6 +9,9 @@ public final class MorseCode {
 
     public static final int DEFAULT_UNIT_MS = 150;
 
+    // redosled otključavanja, od najjednostavnijih znakova
+    public static final String LEARNING_ORDER = "ETIANMSURWDKGOHVFLPJBXCYZQ0123456789";
+
     private static final Map<Character, String> CODES = new LinkedHashMap<>();
 
     static {

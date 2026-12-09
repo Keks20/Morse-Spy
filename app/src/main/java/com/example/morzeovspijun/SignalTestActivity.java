@@ -16,14 +16,19 @@ public class SignalTestActivity extends AppCompatActivity {
 
     private EditText etText;
     private TextView tvCode;
+    private TextView tvStats;
     private View flashView;
     private Button btnVibration;
     private Button btnSound;
     private Button btnScreen;
     private Button btnStop;
+    private Button btnCorrect;
+    private Button btnWrong;
+    private Button btnUnlock;
     private Button btnBack;
 
     private MorsePlayer morsePlayer;
+    private DBHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,11 +37,15 @@ public class SignalTestActivity extends AppCompatActivity {
 
         connectViews();
         morsePlayer = new MorsePlayer(this);
+        dbHelper = new DBHelper(this);
 
         btnVibration.setOnClickListener(v -> playVibration());
         btnSound.setOnClickListener(v -> playSound());
         btnScreen.setOnClickListener(v -> playScreen());
         btnStop.setOnClickListener(v -> stopSignal());
+        btnCorrect.setOnClickListener(v -> saveAnswer(true));
+        btnWrong.setOnClickListener(v -> saveAnswer(false));
+        btnUnlock.setOnClickListener(v -> unlockNext());
         btnBack.setOnClickListener(v -> finish());
 
         etText.addTextChangedListener(new TextWatcher() {
@@ -49,19 +58,25 @@ public class SignalTestActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 updateCode();
+                updateStats();
             }
         });
         updateCode();
+        updateStats();
     }
 
     private void connectViews() {
         etText = findViewById(R.id.etText);
         tvCode = findViewById(R.id.tvCode);
+        tvStats = findViewById(R.id.tvStats);
         flashView = findViewById(R.id.flashView);
         btnVibration = findViewById(R.id.btnVibration);
         btnSound = findViewById(R.id.btnSound);
         btnScreen = findViewById(R.id.btnScreen);
         btnStop = findViewById(R.id.btnStop);
+        btnCorrect = findViewById(R.id.btnCorrect);
+        btnWrong = findViewById(R.id.btnWrong);
+        btnUnlock = findViewById(R.id.btnUnlock);
         btnBack = findViewById(R.id.btnBack);
     }
 
@@ -88,6 +103,51 @@ public class SignalTestActivity extends AppCompatActivity {
             result.append(MorseCode.toDisplay(code));
         }
         tvCode.setText(result.toString());
+    }
+
+    // privremena provera baze, za prvo slovo iz etText
+    private Character getFirstLetter() {
+        String text = etText.getText().toString().trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        return Character.toUpperCase(text.charAt(0));
+    }
+
+    private void updateStats() {
+        Character letter = getFirstLetter();
+        if (letter == null) {
+            tvStats.setText("");
+            return;
+        }
+        LetterStats stats = dbHelper.getLetter(letter);
+        if (stats == null) {
+            tvStats.setText(letter + ": nema ga u tabeli");
+            return;
+        }
+        String state = stats.isUnlocked() ? "otključano" : "zaključano";
+        tvStats.setText(stats.getLetter() + ": tačno " + stats.getCorrect()
+                + ", pogrešno " + stats.getWrong()
+                + ", " + stats.getAccuracy() + "%, " + state);
+    }
+
+    private void saveAnswer(boolean correct) {
+        Character letter = getFirstLetter();
+        if (letter == null || !dbHelper.addAnswer(letter, correct)) {
+            Toast.makeText(this, "Upiši slovo ili cifru", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        updateStats();
+    }
+
+    private void unlockNext() {
+        Character letter = dbHelper.unlockNextLetter();
+        if (letter == null) {
+            Toast.makeText(this, "Sva slova su otključana", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Otključano slovo: " + letter, Toast.LENGTH_SHORT).show();
+        }
+        updateStats();
     }
 
     private long[] getTimings() {
@@ -148,6 +208,7 @@ public class SignalTestActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         morsePlayer.release();
+        dbHelper.close();
         super.onDestroy();
     }
 }

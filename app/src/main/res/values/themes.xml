@@ -18,5 +18,31 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="ModeChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- dugmad se prave u kodu, pa se širina i columnWeight postavljaju u LearnActivity -->
+    <style name="LetterKey" parent="@android:style/Widget.Material.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:background">@drawable/letter_key</item>
+        <item name="android:textColor">@color/letter_key_text</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
     <style name="Theme.MorzeovSpijun" parent="Base.Theme.MorzeovSpijun" />
 </resources>

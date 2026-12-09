@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kako se igra?"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="1. Morzeova azbuka zapisuje svako slovo kao niz kratkih (·) i dugih (—) signala.\n\n2. U delu UČI telefon ti šalje slovo vibracijom, zvukom ili bljeskom, a ti pogađaš koje je.\n\n3. Počinješ sa dva slova. Kad pogađaš više od 90%, otključava se novo slovo.\n\n4. U delu POŠALJI sam kucaš: kratak dodir je tačka, dug dodir je crta.\n\n5. U MISIJAMA dešifruješ tajne poruke.\n\n6. NAPREDAK pokazuje koliko dobro znaš svako slovo."
+            android:textColor="#EEEEEE"
+            android:textSize="17sp"
+            android:lineSpacingExtra="5dp" />
+
+        <Button
+            android:id="@+id/btnBack"
+            style="@style/MenuButton"
+            android:layout_marginTop="32dp"
+            android:text="← NAZAD" />
+    </LinearLayout>
+</ScrollView>

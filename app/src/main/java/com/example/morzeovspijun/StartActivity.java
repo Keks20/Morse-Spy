@@ -22,7 +22,7 @@ public class StartActivity extends AppCompatActivity {
 
         connectViews();
 
-        btnLearn.setOnClickListener(v -> showComingSoon());
+        btnLearn.setOnClickListener(v -> openSignalTest());
         btnSend.setOnClickListener(v -> showComingSoon());
         btnMissions.setOnClickListener(v -> showComingSoon());
         btnProgress.setOnClickListener(v -> showComingSoon());
@@ -35,6 +35,12 @@ public class StartActivity extends AppCompatActivity {
         btnMissions = findViewById(R.id.btnMissions);
         btnProgress = findViewById(R.id.btnProgress);
         btnInstructions = findViewById(R.id.btnInstructions);
+    }
+
+    // u fazi 3 UČI vodi na LearnActivity
+    private void openSignalTest() {
+        Intent intent = new Intent(StartActivity.this, SignalTestActivity.class);
+        startActivity(intent);
     }
 
     private void openInstructions() {
